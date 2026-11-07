@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, LifeBuoy, LogOut, User } from "lucide-react";
 import { useSessionStore } from "@/lib/store/session-store";
+import { deconnecterAdminAction } from "@/lib/actions/session-admin";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 
 // Reflète l'état de session dans l'en-tête — jamais connecté par défaut (section 6 du prompt de mission).
@@ -21,7 +22,8 @@ export function CompteMenu() {
   // connexion, ce qui provoquerait une redirection en boucle vers la page de connexion). Même destination
   // que la déconnexion depuis la barre latérale du back-office (AdminSidebar.tsx) pour rester cohérent —
   // aucune page de connexion admin dédiée n'existe séparément de /compte/connexion.
-  function seDeconnecter() {
+  async function seDeconnecter() {
+    await deconnecterAdminAction();
     deconnecter();
     setOuvert(false);
     router.push("/");

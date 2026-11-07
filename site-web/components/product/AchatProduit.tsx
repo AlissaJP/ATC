@@ -96,14 +96,19 @@ export function AchatProduit({ produit, niveauStock, paliers, stockActuel, varia
   function gererAjoutPanier() {
     if (rupture || prixUnitaire === null) return;
     executerSiConnecte(() => {
-      ajouterLigne(construireIdLigne(produit.id, varianteActive?.id), quantite, prixUnitaire);
+      // Le palier s'applique à la quantité totale de la ligne, pas seulement à celle ajoutée (audit A-05). Les
+      // paliers viennent du serveur (prop) : ceux créés dans l'admin n'existent pas dans le code du navigateur.
+      const idLigne = construireIdLigne(produit.id, varianteActive?.id);
+      const dejaAuPanier = useCartStore.getState().lignes.find((l) => l.produit_id === idLigne)?.quantite ?? 0;
+      const palierTotal = estB2B && !varianteActive ? trouverPalierApplicable(paliers, dejaAuPanier + quantite) : undefined;
+      ajouterLigne(idLigne, quantite, palierTotal?.prix_unitaire ?? prixUnitaire);
       setConfirmationVisible(true);
       setTimeout(() => setConfirmationVisible(false), 1500);
     }, t("produit.connexionPanier"));
   }
 
   function gererAjoutPackage() {
-    ajouterAuPackage(produit.id);
+    ajouterAuPackage(construireIdLigne(produit.id, varianteActive?.id));
     router.push("/packages/configurateur");
   }
 

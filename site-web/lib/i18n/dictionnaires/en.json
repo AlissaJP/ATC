@@ -640,7 +640,8 @@
     "continuerGoogle": "Continue with Google",
     "continuerFacebook": "Continue with Facebook",
     "continuerApple": "Continue with Apple",
-    "bientot": "Sign-in with {fournisseur} — coming soon."
+    "bientot": "Sign-in with {fournisseur} — coming soon.",
+    "erreurIdentifiants": "Incorrect email or password."
   },
   "inscription": {
     "titre": "Create an account",

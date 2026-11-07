@@ -8,6 +8,7 @@ import { useSessionStore } from "@/lib/store/session-store";
 import { produits } from "@/lib/mock-data/produits";
 import { useComptesStore } from "@/lib/store/comptes-store";
 import { nomClient } from "@/lib/services/utilisateurs";
+import { nomAffichageVariante, resoudreProduitEtVariante } from "@/lib/services/variantes";
 import type { Devis } from "@/lib/types/entities";
 
 // ECR-04-004 — Traitement des devis (back-office). RG-04-002, RG-04-003, RG-04-005, RG-09-002.
@@ -61,12 +62,12 @@ function LigneReponseDevis({ devis }: { devis: Devis }) {
         <div className="mt-4 border-t border-bordure pt-4">
           <ul className="flex flex-col gap-1 text-sm text-texte-principal">
             {lignes.map((l) => {
-              const produit = produits.find((p) => p.id === l.produit_id);
+              const resolu = resoudreProduitEtVariante(l.produit_id, produits);
               const prixUnitaire = prixApplicablePourUtilisateur(l.produit_id, l.quantite, devis.utilisateur_id);
               return (
                 <li key={l.id} className="flex justify-between">
                   <span>
-                    {produit?.nom ?? "Produit"} × {l.quantite}
+                    {resolu ? nomAffichageVariante(resolu.produit, resolu.variante) : "Produit"} × {l.quantite}
                   </span>
                   <span className="text-texte-secondaire">${(prixUnitaire * l.quantite).toFixed(2)}</span>
                 </li>

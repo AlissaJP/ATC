@@ -6,10 +6,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Devis, LigneDevis, StatutDevis } from "@/lib/types/entities";
-import { produits } from "@/lib/mock-data/produits";
-import { paliersParProduit } from "@/lib/mock-data/paliers-prix-b2b";
 import { utilisateurs, trouverProfilEntrepriseParUtilisateur } from "@/lib/mock-data/utilisateurs";
-import { trouverPalierApplicable } from "@/lib/business-rules/bareme-b2b";
+import { resoudrePrixUnitaire } from "@/lib/services/prix";
 import { calculerDateExpiration, devisEstEncoreValide } from "@/lib/business-rules/devis-expiration";
 import { dernierPaiement, useFactureStore } from "@/lib/store/facture-store";
 import { useCommandeStore } from "@/lib/store/commande-store";
@@ -38,17 +36,12 @@ interface DevisState {
 
 // Prix applicable au moment de la réponse (RG-04-003) : barème B2B si Entreprise vérifiée, sinon prix public.
 // Exporté pour permettre à l'écran admin (ECR-04-004) d'afficher un calcul en lecture seule avant envoi.
+// produitId peut être un identifiant composite "produit::variante" (configurateur) : même résolution que le panier.
 export function prixApplicablePourUtilisateur(produitId: string, quantite: number, utilisateurId: string): number {
   const utilisateur = utilisateurs.find((u) => u.id === utilisateurId);
   const profil = utilisateur ? trouverProfilEntrepriseParUtilisateur(utilisateur.id) : undefined;
   const estB2BVerifie = utilisateur?.type_compte === "entreprise" && profil?.statut_validation === "valide";
-
-  if (estB2BVerifie) {
-    const palier = trouverPalierApplicable(paliersParProduit(produitId), quantite);
-    if (palier) return palier.prix_unitaire;
-  }
-  const produit = produits.find((p) => p.id === produitId);
-  return produit?.prix_public ?? 0;
+  return resoudrePrixUnitaire(produitId, quantite, estB2BVerifie);
 }
 
 let compteurId = 0;

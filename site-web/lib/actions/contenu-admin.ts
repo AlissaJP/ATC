@@ -5,6 +5,7 @@
 // mock-data + revalidatePath, pour que les pages vitrine (Server Components) reflètent les modifications
 // admin dès la prochaine requête serveur. Voir catalogue-admin.ts pour la note d'architecture complète
 // (pas de session serveur dans cette démo — l'autorisation par rôle reste appliquée côté UI uniquement).
+import { exigerAdminGeneral } from "@/lib/auth/garde-serveur";
 import { revalidatePath } from "next/cache";
 import {
   creerQuestionFAQMock,
@@ -31,6 +32,7 @@ function revaliderContenu() {
 }
 
 export async function creerQuestionFaqAction(input: QuestionFAQInputMock): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (!input.question.trim() || !input.reponse.trim()) {
     return { succes: false, erreur: "Question et réponse sont obligatoires." };
   }
@@ -43,6 +45,7 @@ export async function modifierQuestionFaqAction(
   id: string,
   patch: Partial<QuestionFAQInputMock>
 ): Promise<ActionResult> {
+  await exigerAdminGeneral();
   const question = modifierQuestionFAQMock(id, patch);
   if (!question) return { succes: false, erreur: "Question introuvable." };
   revaliderContenu();
@@ -50,6 +53,7 @@ export async function modifierQuestionFaqAction(
 }
 
 export async function supprimerQuestionFaqAction(id: string): Promise<ActionResult> {
+  await exigerAdminGeneral();
   const ok = supprimerQuestionFAQMock(id);
   if (!ok) return { succes: false, erreur: "Question introuvable." };
   revaliderContenu();
@@ -61,6 +65,7 @@ export async function modifierSectionLegaleAction(
   sectionId: string,
   patch: Partial<SectionLegaleInputMock>
 ): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (patch.titre !== undefined && !patch.titre.trim()) {
     return { succes: false, erreur: "Le titre ne peut pas être vide." };
   }
@@ -74,6 +79,7 @@ export async function ajouterSectionLegaleAction(
   slug: SlugPageLegale,
   input: SectionLegaleInputMock
 ): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (!input.titre.trim() || !input.corps.trim()) {
     return { succes: false, erreur: "Titre et corps sont obligatoires." };
   }
@@ -84,6 +90,7 @@ export async function ajouterSectionLegaleAction(
 }
 
 export async function supprimerSectionLegaleAction(slug: SlugPageLegale, sectionId: string): Promise<ActionResult> {
+  await exigerAdminGeneral();
   const ok = supprimerSectionLegaleMock(slug, sectionId);
   if (!ok) return { succes: false, erreur: "Section introuvable." };
   revaliderContenu();

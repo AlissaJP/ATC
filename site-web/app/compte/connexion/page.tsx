@@ -4,15 +4,18 @@
 // RAFF-CONNEXION-SOCIALE, validé). Décision actée n°41 : comptes techniques réels non disponibles,
 // développement en sandbox — les formulaires sont fonctionnels (email retrouvé parmi les comptes
 // existants pour la connexion ; création réelle en mémoire pour l'inscription) mais sans vérification
-// de mot de passe réelle. Un accès rapide aux comptes de test reste disponible en dessous. Le parcours
+// de mot de passe réelle pour les clients, dont les comptes vivent dans le navigateur. Les comptes
+// administrateur, eux, sont vérifiés par le serveur (lib/actions/session-admin.ts, audit A-40). Un accès
+// rapide aux comptes de test reste disponible en dessous. Le parcours
 // Entreprise garde son propre écran dédié (ECR-08-001, /compte/inscription-entreprise) — la connexion
 // sociale ne s'y applique pas (décision du doc de raffinement).
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Building2, ChevronDown, ShieldCheck, User } from "lucide-react";
 import { useSessionStore } from "@/lib/store/session-store";
 import { useComptesStore } from "@/lib/store/comptes-store";
+import { connecterAdminAction } from "@/lib/actions/session-admin";
 import { trouverAdministrateurConnexion, trouverProfilEntrepriseCombine, trouverUtilisateurConnexion } from "@/lib/services/comptes";
 import { utilisateurs as utilisateursSeed } from "@/lib/mock-data/utilisateurs";
 import { administrateurs } from "@/lib/mock-data/administrateurs";
@@ -45,6 +48,7 @@ function ConnexionContenu() {
   const [nom, setNom] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [comptesDemoOuverts, setComptesDemoOuverts] = useState(false);
+  const champMotDePasseRef = useRef<HTMLInputElement>(null);
 
   function seConnecterCommeClient(utilisateurId: string) {
     const utilisateur = utilisateursSeed.find((u) => u.id === utilisateurId);
@@ -60,21 +64,28 @@ function ConnexionContenu() {
     router.push("/");
   }
 
-  function seConnecterCommeAdmin(administrateurId: string) {
-    const administrateur = administrateurs.find((a) => a.id === administrateurId);
-    if (!administrateur) return;
-    connecterAdmin({ type: "admin", administrateur });
-    router.push("/admin");
+  // Un compte administrateur exige son mot de passe, vérifié par le serveur (audit A-40) : l'accès rapide
+  // préremplit seulement l'e-mail.
+  function preparerConnexionAdmin(emailAdmin: string) {
+    setMode("connexion");
+    setEmail(emailAdmin);
+    setErreur(null);
+    setComptesDemoOuverts(false);
+    champMotDePasseRef.current?.focus();
   }
 
-  function soumettreConnexion(e: React.FormEvent) {
+  async function soumettreConnexion(e: React.FormEvent) {
     e.preventDefault();
     setErreur(null);
 
-    const administrateur = trouverAdministrateurConnexion(email);
-    if (administrateur) {
+    if (trouverAdministrateurConnexion(email)) {
       if (!motDePasse) {
         setErreur(t("connexion.erreurMotDePasse"));
+        return;
+      }
+      const administrateur = await connecterAdminAction(email, motDePasse);
+      if (!administrateur) {
+        setErreur(t("connexion.erreurIdentifiants"));
         return;
       }
       connecterAdmin({ type: "admin", administrateur });
@@ -158,6 +169,7 @@ function ConnexionContenu() {
             <label className="block text-sm">
               <span className="text-texte-secondaire">{t("connexion.motDePasse")}</span>
               <input
+                ref={champMotDePasseRef}
                 type="password"
                 required
                 value={motDePasse}
@@ -311,7 +323,7 @@ function ConnexionContenu() {
                   <button
                     key={a.id}
                     type="button"
-                    onClick={() => seConnecterCommeAdmin(a.id)}
+                    onClick={() => preparerConnexionAdmin(a.email)}
                     className="flex items-center gap-3 rounded-lg border border-bordure bg-background p-3 text-left text-sm transition-colors hover:border-primaire"
                   >
                     <ShieldCheck size={18} className="shrink-0 text-accent" />

@@ -3,6 +3,7 @@
 // Raffinement Design — enregistrement des mouvements de stock (entrées/sorties, décision actée n°47).
 // Même note d'architecture que lib/actions/catalogue-admin.ts : pas de session serveur réelle dans cette
 // démo (décision actée n°41), autorisation par rôle appliquée uniquement côté UI.
+import { exigerAdminGeneral } from "@/lib/auth/garde-serveur";
 import { revalidatePath } from "next/cache";
 import { produits, definirStockVarianteMock } from "@/lib/mock-data/produits";
 import { definirStockMock, trouverStockParProduit } from "@/lib/mock-data/stock";
@@ -28,6 +29,7 @@ export interface MouvementStockInput {
 // d'une variante (point #29) directement sur Produit.variantes[].stock : ce mouvement met à jour la
 // bonne source selon le cas, puis journalise la transaction pour la vue globale de SuiviStock.tsx.
 export async function enregistrerMouvementStockAction(input: MouvementStockInput): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (!(input.quantite > 0)) {
     return { succes: false, erreur: "La quantité doit être supérieure à 0." };
   }

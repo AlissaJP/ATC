@@ -12,7 +12,8 @@ import { devisEstEncoreValide, texteDelaiRestant } from "@/lib/business-rules/de
 import type { Devis } from "@/lib/types/entities";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { LOCALE_INTL } from "@/lib/i18n/langues";
-import { localiserProduit } from "@/lib/i18n/catalogue";
+import { nomLigneLocalise } from "@/lib/i18n/catalogue";
+import { resoudreProduitEtVariante } from "@/lib/services/variantes";
 
 // ECR-04-003 — Carte de devis (espace client). RG-04-001, RG-04-004, RG-04-005.
 export function DevisCard({ devis }: { devis: Devis }) {
@@ -57,11 +58,11 @@ export function DevisCard({ devis }: { devis: Devis }) {
 
       <ul className="mt-3 flex flex-col gap-1 text-sm text-texte-principal">
         {lignes.map((l) => {
-          const produit = produits.find((p) => p.id === l.produit_id);
+          const resolu = resoudreProduitEtVariante(l.produit_id, produits);
           return (
             <li key={l.id} className="flex justify-between">
               <span>
-                {produit ? localiserProduit(produit, langue).nom : t("commun.produit")} × {l.quantite}
+                {resolu ? nomLigneLocalise(resolu.produit, resolu.variante, langue) : t("commun.produit")} × {l.quantite}
               </span>
             </li>
           );

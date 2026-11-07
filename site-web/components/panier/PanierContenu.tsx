@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronDown, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { VisuelProduit } from "@/components/product/VisuelProduit";
 import { useCartStore, type LignePanier } from "@/lib/store/cart-store";
-import { useSessionStore } from "@/lib/store/session-store";
+import { estClientB2BVerifie, useSessionStore } from "@/lib/store/session-store";
 import { useCommandeStore } from "@/lib/store/commande-store";
 import { useFactureStore } from "@/lib/store/facture-store";
 import { produits } from "@/lib/mock-data/produits";
@@ -14,6 +14,7 @@ import { categories } from "@/lib/mock-data/categories";
 import { quantiteDisponible } from "@/lib/mock-data/stock";
 import { resoudreProduitEtVariante } from "@/lib/services/variantes";
 import { calculerFacture } from "@/lib/business-rules/taxe";
+import { tarifierLignesAction } from "@/lib/actions/tarification";
 import { Toast } from "@/components/ui/Toast";
 import type { Categorie } from "@/lib/types/entities";
 import { useTranslation } from "@/lib/i18n/useTranslation";
@@ -83,12 +84,15 @@ export function PanierContenu() {
     ajouterLigne(ligneSupprimee.produit_id, ligneSupprimee.quantite, ligneSupprimee.prix_unitaire_applique);
   }
 
-  function procederAuPaiement() {
+  async function procederAuPaiement() {
     if (!session || session.type !== "client") {
       router.push("/compte/connexion");
       return;
     }
-    const commande = creerCommandeDepuisPanier(session.utilisateur_id, lignes);
+    // Le serveur fixe les prix (audit A-41) : celui du panier, modifiable dans le navigateur, n'est pas repris.
+    const prix = await tarifierLignesAction(lignes, estClientB2BVerifie(session));
+    const lignesTarifees = lignes.map((l, i) => ({ ...l, prix_unitaire_applique: prix[i] }));
+    const commande = creerCommandeDepuisPanier(session.utilisateur_id, lignesTarifees);
     if (session.type_compte === "entreprise") {
       // Cahier 9 : COMMANDE ⟶ FACTURE_PRO_FORMA « si Entreprise », indépendamment d'un devis.
       genererFactureProForma({ commandeId: commande.id }, commande.montant_total);

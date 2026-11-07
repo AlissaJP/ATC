@@ -10,6 +10,7 @@ import type { LignePanier } from "@/lib/store/cart-store";
 interface CommandeState {
   commandes: Commande[];
   lignesCommande: LigneCommande[];
+  // Les lignes arrivent tarifées par le serveur (tarifierLignesAction, PanierContenu.tsx — audit A-41).
   creerCommandeDepuisPanier: (utilisateurId: string, lignes: LignePanier[]) => Commande;
   creerCommandeDepuisDevis: (
     utilisateurId: string,

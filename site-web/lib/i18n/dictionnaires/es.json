@@ -640,7 +640,8 @@
     "continuerGoogle": "Continuar con Google",
     "continuerFacebook": "Continuar con Facebook",
     "continuerApple": "Continuar con Apple",
-    "bientot": "Inicio de sesión con {fournisseur} — próximamente."
+    "bientot": "Inicio de sesión con {fournisseur} — próximamente.",
+    "erreurIdentifiants": "Correo electrónico o contraseña incorrectos."
   },
   "inscription": {
     "titre": "Crear una cuenta",

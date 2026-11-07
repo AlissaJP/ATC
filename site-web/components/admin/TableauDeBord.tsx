@@ -15,7 +15,7 @@ import { useDevisStore } from "@/lib/store/devis-store";
 import { useCommandeStore } from "@/lib/store/commande-store";
 import { useComptesStore } from "@/lib/store/comptes-store";
 import { useSessionStore } from "@/lib/store/session-store";
-import { produits } from "@/lib/mock-data/produits";
+import { resoudrePrixUnitaire } from "@/lib/services/prix";
 import { profilsEntreprise as profilsEntrepriseSeed } from "@/lib/mock-data/utilisateurs";
 import { enAttenteDepuisPlusDe48h } from "@/lib/business-rules/delai-48h";
 import { StatutDevisBadge } from "@/components/devis/StatutDevisBadge";
@@ -113,7 +113,7 @@ export function TableauDeBord() {
     if (d.statut === "repondu" && d.prix_total !== undefined) return d.prix_total;
     return lignesDevis
       .filter((l) => l.devis_id === d.id)
-      .reduce((s, l) => s + (produits.find((p) => p.id === l.produit_id)?.prix_public ?? 0) * l.quantite, 0);
+      .reduce((s, l) => s + resoudrePrixUnitaire(l.produit_id, l.quantite, false) * l.quantite, 0);
   }
   function nomEntreprise(p: ProfilEntreprise): string {
     return p.nom_commercial ?? p.nom_legal;

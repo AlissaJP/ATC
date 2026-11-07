@@ -33,6 +33,7 @@ import {
 import { useSessionStore } from "@/lib/store/session-store";
 import { useComptesStore } from "@/lib/store/comptes-store";
 import { useFactureStore } from "@/lib/store/facture-store";
+import { deconnecterAdminAction } from "@/lib/actions/session-admin";
 import { profilsEntreprise as profilsEntrepriseSeed } from "@/lib/mock-data/utilisateurs";
 import type { RoleAdmin } from "@/lib/types/entities";
 
@@ -513,7 +514,8 @@ export function AdminSidebar({ role }: { role: RoleAdmin }) {
         ))}
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
+            await deconnecterAdminAction();
             deconnecter();
             router.push("/");
           }}

@@ -8,11 +8,15 @@ import { VisuelProduit } from "@/components/product/VisuelProduit";
 import { produits } from "@/lib/mock-data/produits";
 import { categories } from "@/lib/mock-data/categories";
 import { quantiteDisponible } from "@/lib/mock-data/stock";
-import { formaterPrix } from "@/lib/services/prix";
+import { formaterPrix, resoudrePrixUnitaire } from "@/lib/services/prix";
+import {
+  construireIdLigne,
+  decomposerIdLigne,
+  prixEffectif,
+  resoudreProduitEtVariante,
+} from "@/lib/services/variantes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
-import { localiserProduit, nomCategorie } from "@/lib/i18n/catalogue";
-import { paliersParProduit } from "@/lib/mock-data/paliers-prix-b2b";
-import { trouverPalierApplicable } from "@/lib/business-rules/bareme-b2b";
+import { localiserProduit, nomCategorie, nomLigneLocalise } from "@/lib/i18n/catalogue";
 import {
   categorieComposantDepuisCategorieProduit,
   configurationEstValidable,
@@ -29,18 +33,16 @@ const CATEGORIES_CONFIGURATEUR = [
   { id: "cat-structures-accessoires", titre: "Structures et accessoires" },
 ] as const;
 
-function prixUnitairePourSession(produitId: string, quantite: number, estB2B: boolean): number {
-  const produit = produits.find((p) => p.id === produitId);
-  if (!produit) return 0;
-  if (estB2B) {
-    const palier = trouverPalierApplicable(paliersParProduit(produitId), quantite);
-    if (palier) return palier.prix_unitaire;
-  }
-  // Un produit « Prix sur demande » n'est pas sélectionnable (voir plus bas) : ce 0 n'est jamais compté.
-  return produit.prix_public ?? 0;
+// Stock d'une ligne : celui de la variante choisie, sinon celui du produit. Infini = non suivi.
+function stockLigne(idLigne: string): number {
+  const resolu = resoudreProduitEtVariante(idLigne, produits);
+  if (resolu?.variante) return resolu.variante.stock ?? Number.POSITIVE_INFINITY;
+  return quantiteDisponible(idLigne) ?? Number.POSITIVE_INFINITY;
 }
 
 // ECR-04-002 — Configurateur de package personnalisé. RG-04-002, RG-04-006, RG-03-004.
+// La sélection est indexée par ligne ("produit" ou "produit::variante", comme le panier) : le client choisit
+// la puissance ou la capacité voulue, et peut prendre plusieurs variantes d'un même produit (audit A-21).
 export function ConfigurateurPackage() {
   const router = useRouter();
   const { t, langue } = useTranslation();
@@ -55,31 +57,42 @@ export function ConfigurateurPackage() {
   const [selection, setSelection] = useState<Record<string, number>>(() => {
     const initial: Record<string, number> = {};
     for (const id of usePackageDraftStore.getState().produitsIds) {
+      const resolu = resoudreProduitEtVariante(id, produits);
       // Même règle que la grille : un produit « Prix sur demande » n'entre pas dans le devis.
-      if (produits.find((p) => p.id === id)?.prix_disponible) initial[id] = 1;
+      if (!resolu?.produit.prix_disponible) continue;
+      const variante = resolu.variante ?? resolu.produit.variantes?.[0];
+      initial[construireIdLigne(resolu.produit.id, variante?.id)] = 1;
+    }
+    return initial;
+  });
+  // Variante affichée sur chaque carte (produit → variante) ; la première par défaut, ou celle venant de la fiche.
+  const [variantesAffichees, setVariantesAffichees] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    for (const id of Object.keys(selection)) {
+      const { produitId, varianteId } = decomposerIdLigne(id);
+      if (varianteId) initial[produitId] = varianteId;
     }
     return initial;
   });
   const [envoye, setEnvoye] = useState(false);
 
-  function modifierQuantite(produitId: string, delta: number) {
+  function modifierQuantite(idLigne: string, delta: number) {
     setSelection((prev) => {
-      const quantiteMax = quantiteDisponible(produitId) ?? Number.POSITIVE_INFINITY; // undefined = non suivi
-      const actuelle = prev[produitId] ?? 0;
-      const suivante = Math.min(Math.max(0, actuelle + delta), quantiteMax);
+      const actuelle = prev[idLigne] ?? 0;
+      const suivante = Math.min(Math.max(0, actuelle + delta), stockLigne(idLigne));
       const copie = { ...prev };
-      if (suivante === 0) delete copie[produitId];
-      else copie[produitId] = suivante;
+      if (suivante === 0) delete copie[idLigne];
+      else copie[idLigne] = suivante;
       return copie;
     });
   }
 
   const composants: ComposantConfigurateur[] = useMemo(
     () =>
-      Object.entries(selection).map(([produitId, quantite]) => {
-        const produit = produits.find((p) => p.id === produitId);
+      Object.entries(selection).map(([idLigne, quantite]) => {
+        const produit = resoudreProduitEtVariante(idLigne, produits)?.produit;
         return {
-          produit_id: produitId,
+          produit_id: idLigne,
           quantite,
           categorie_composant: categorieComposantDepuisCategorieProduit(produit?.categorie_id ?? "") ?? "accessoire",
         };
@@ -90,7 +103,7 @@ export function ConfigurateurPackage() {
   const validable = configurationEstValidable(composants);
   const nombreElements = Object.values(selection).reduce((n, q) => n + q, 0);
   const prixTotal = Object.entries(selection).reduce(
-    (total, [produitId, quantite]) => total + prixUnitairePourSession(produitId, quantite, estB2B) * quantite,
+    (total, [idLigne, quantite]) => total + resoudrePrixUnitaire(idLigne, quantite, estB2B) * quantite,
     0
   );
 
@@ -137,17 +150,22 @@ export function ConfigurateurPackage() {
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {produitsCategorie.map((produitSource) => {
                   const produit = localiserProduit(produitSource, langue);
-                  const stockMax = quantiteDisponible(produit.id) ?? Number.POSITIVE_INFINITY; // undefined = non suivi
+                  const variantes = produit.variantes;
+                  const varianteActive = variantes?.find((v) => v.id === variantesAffichees[produit.id]) ?? variantes?.[0];
+                  const idLigne = construireIdLigne(produit.id, varianteActive?.id);
+                  const stockMax = stockLigne(idLigne);
                   // « Prix sur demande » : non sélectionnable, la réponse au devis tarifie chaque ligne au prix
                   // catalogue (devis-store, prixApplicablePourUtilisateur) et ne saurait pas le chiffrer.
                   const rupture = stockMax <= 0;
                   const indisponible = rupture || !produit.prix_disponible;
-                  const quantite = selection[produit.id] ?? 0;
+                  const quantite = selection[idLigne] ?? 0;
+                  const produitSelectionne = Object.keys(selection).some((id) => decomposerIdLigne(id).produitId === produit.id);
+                  const nomLigne = nomLigneLocalise(produitSource, resoudreProduitEtVariante(idLigne, produits)?.variante, langue);
                   return (
                     <div
                       key={produit.id}
                       className={`flex flex-col overflow-hidden rounded-xl border ${
-                        quantite > 0 ? "border-primaire ring-1 ring-primaire" : "border-bordure"
+                        produitSelectionne ? "border-primaire ring-1 ring-primaire" : "border-bordure"
                       } bg-background ${indisponible ? "opacity-50" : ""}`}
                     >
                       <div className="relative aspect-square w-full bg-fond">
@@ -160,13 +178,34 @@ export function ConfigurateurPackage() {
                       </div>
                       <div className="flex flex-1 flex-col gap-1.5 p-2.5">
                         <p className="text-xs font-medium leading-snug text-texte-principal">{produit.nom}</p>
-                        <p className="text-xs text-texte-secondaire">{formaterPrix(produit.prix_public, langue)}</p>
+                        <p className="text-xs text-texte-secondaire">
+                          {formaterPrix(prixEffectif(produit, varianteActive), langue)}
+                        </p>
+                        {variantes && variantes.length > 1 && (
+                          <div role="group" aria-label={variantes[0].attribut} className="flex flex-wrap gap-1">
+                            {variantes.map((v) => (
+                              <button
+                                key={v.id}
+                                type="button"
+                                aria-pressed={v.id === varianteActive?.id}
+                                onClick={() => setVariantesAffichees((prev) => ({ ...prev, [produit.id]: v.id }))}
+                                className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                                  v.id === varianteActive?.id
+                                    ? "border-primaire bg-primaire/5 text-primaire"
+                                    : "border-bordure text-texte-principal hover:border-primaire"
+                                }`}
+                              >
+                                {v.valeur}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         <div className="mt-auto flex items-center justify-between pt-1">
                           <button
                             type="button"
                             disabled={indisponible || quantite === 0}
-                            aria-label={t("configurateur.retirer", { produit: produit.nom })}
-                            onClick={() => modifierQuantite(produit.id, -1)}
+                            aria-label={t("configurateur.retirer", { produit: nomLigne })}
+                            onClick={() => modifierQuantite(idLigne, -1)}
                             className="flex h-7 w-7 items-center justify-center rounded-md border border-bordure text-texte-principal disabled:opacity-30"
                           >
                             <Minus size={12} />
@@ -175,8 +214,8 @@ export function ConfigurateurPackage() {
                           <button
                             type="button"
                             disabled={indisponible || quantite >= stockMax}
-                            aria-label={t("configurateur.ajouter", { produit: produit.nom })}
-                            onClick={() => modifierQuantite(produit.id, 1)}
+                            aria-label={t("configurateur.ajouter", { produit: nomLigne })}
+                            onClick={() => modifierQuantite(idLigne, 1)}
                             className="flex h-7 w-7 items-center justify-center rounded-md border border-bordure text-texte-principal disabled:opacity-30"
                           >
                             <Plus size={12} />
@@ -197,6 +236,18 @@ export function ConfigurateurPackage() {
         <div className="rounded-xl border border-bordure bg-background p-5">
           <p className="font-titres text-sm font-semibold text-texte-principal">{t("configurateur.recapitulatif")}</p>
           <p className="mt-1 text-sm text-texte-secondaire">{t("configurateur.elements", { nombre: nombreElements })}</p>
+          {nombreElements > 0 && (
+            <ul className="mt-3 flex flex-col gap-1 border-t border-bordure pt-3 text-xs text-texte-principal">
+              {Object.entries(selection).map(([idLigne, quantite]) => {
+                const resolu = resoudreProduitEtVariante(idLigne, produits);
+                return (
+                  <li key={idLigne}>
+                    {resolu ? nomLigneLocalise(resolu.produit, resolu.variante, langue) : t("commun.produit")} × {quantite}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <p className="mt-3 font-titres text-2xl font-bold text-primaire">${prixTotal.toFixed(2)}</p>
           <p className="mt-1 text-xs text-texte-secondaire">{t("configurateur.estimation")}</p>
 

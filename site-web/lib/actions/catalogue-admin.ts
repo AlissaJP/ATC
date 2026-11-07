@@ -2,18 +2,14 @@
 
 // ECR-12-002 — Gestion catalogue / stock / barème B2B (back-office, Phase 6). RG-03-002, RG-03-004.
 //
-// Note d'architecture (à ne pas re-questionner à chaque lecture) : cette démo n'a pas de session serveur —
-// le rôle admin (Général / Agent SAV, RG-12-001) vit uniquement dans lib/store/session-store.ts, un store
-// Zustand côté client (décision actée n°41 : sandbox sans backend réel). Il n'existe donc aucun mécanisme
-// équivalent à `auth()` côté serveur pour vérifier le rôle avant mutation ici. L'autorisation par rôle est
-// appliquée uniquement côté UI (composants/pages qui masquent ou désactivent ces actions pour l'Agent SAV) —
-// cohérent avec le reste de la démo, mais à refaire correctement (vraie session serveur) le jour d'un
-// backend réel.
+// Chaque action vérifie d'abord la session serveur de l'Administrateur Général (exigerAdminGeneral, audit A-39) :
+// une Server Action est joignable directement, sans passer par l'interface.
 //
 // Les tableaux mock-data (produits/stock/paliersPrixB2B) sont mutés en place (push/splice) pour que les
 // Server Components vitrine (accueil, catégories, fiches produit, recherche, packages) voient la donnée
 // à jour dès la prochaine requête serveur. revalidatePath invalide le cache de rendu Next.js pour que ce
 // soit également vrai sans redémarrage du serveur de dev.
+import { exigerAdminGeneral } from "@/lib/auth/garde-serveur";
 import { revalidatePath } from "next/cache";
 import {
   creerProduitMock,
@@ -80,6 +76,7 @@ export async function creerProduitAction(
   // quand eligible_b2b est coché, comme avant l'ajout de cette saisie).
   paliersInitiaux?: PalierBrouillonInput[]
 ): Promise<ActionResult<{ id: string }>> {
+  await exigerAdminGeneral();
   if (!input.nom.trim() || !input.categorie_id || !(input.prix_public > 0)) {
     return { succes: false, erreur: "Nom, catégorie et prix public (supérieur à 0) sont obligatoires." };
   }
@@ -120,6 +117,7 @@ export async function modifierProduitAction(
   id: string,
   patch: Partial<ProduitInputMock>
 ): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (patch.prix_public !== undefined && !(patch.prix_public > 0)) {
     return { succes: false, erreur: "Le prix public doit être supérieur à 0." };
   }
@@ -140,6 +138,7 @@ export async function modifierProduitAction(
 }
 
 export async function supprimerProduitAction(id: string): Promise<ActionResult> {
+  await exigerAdminGeneral();
   supprimerStockMock(id);
   supprimerPaliersDuProduitMock(id);
   const ok = supprimerProduitMock(id);
@@ -154,6 +153,7 @@ export async function definirStockAction(
   stockActuel: number,
   stockReference: number
 ): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (stockActuel < 0 || !(stockReference > 0)) {
     return { succes: false, erreur: "Stock actuel ≥ 0 et stock de référence > 0 requis." };
   }
@@ -169,6 +169,7 @@ export async function definirStockVarianteAction(
   varianteId: string,
   quantite: number
 ): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (quantite < 0) {
     return { succes: false, erreur: "La quantité doit être ≥ 0." };
   }
@@ -181,6 +182,7 @@ export async function definirStockVarianteAction(
 }
 
 export async function ajouterPalierAction(input: PalierInputMock): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (
     input.quantite_min < 1 ||
     (input.quantite_max !== undefined && input.quantite_max < input.quantite_min) ||
@@ -202,6 +204,7 @@ export async function ajouterPalierAction(input: PalierInputMock): Promise<Actio
 }
 
 export async function supprimerPalierAction(id: string): Promise<ActionResult> {
+  await exigerAdminGeneral();
   const ok = supprimerPalierMock(id);
   if (!ok) return { succes: false, erreur: "Palier introuvable." };
 
@@ -211,6 +214,7 @@ export async function supprimerPalierAction(id: string): Promise<ActionResult> {
 
 // --- BF-12-003 : création/édition des packages pré-configurés ---
 export async function creerPackageAction(input: PackageInputMock): Promise<ActionResult<{ id: string }>> {
+  await exigerAdminGeneral();
   if (!input.nom.trim() || input.produits.length === 0) {
     return { succes: false, erreur: "Nom et au moins un produit dans la composition sont obligatoires." };
   }
@@ -220,6 +224,7 @@ export async function creerPackageAction(input: PackageInputMock): Promise<Actio
 }
 
 export async function modifierPackageAction(id: string, patch: Partial<PackageInputMock>): Promise<ActionResult> {
+  await exigerAdminGeneral();
   if (patch.produits !== undefined && patch.produits.length === 0) {
     return { succes: false, erreur: "La composition doit contenir au moins un produit." };
   }
@@ -230,6 +235,7 @@ export async function modifierPackageAction(id: string, patch: Partial<PackageIn
 }
 
 export async function supprimerPackageAction(id: string): Promise<ActionResult> {
+  await exigerAdminGeneral();
   const ok = supprimerPackageMock(id);
   if (!ok) return { succes: false, erreur: "Package introuvable." };
   revaliderCatalogue();
