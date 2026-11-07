@@ -8,3 +8,8 @@ site-web/dev-server.log
 # OS
 .DS_Store
 Thumbs.db
+
+# Fichiers sources du client (photos, catalogue, prompt) : gardés hors de Git
+/ATC-integration-site/
+/catalogue-data.json
+/Prompt-integration-catalogue-ATC.md
