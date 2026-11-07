@@ -49,7 +49,7 @@ export function BanniereSolaire() {
           </div>
 
           {/* Mobile : les cartes flottantes ne fonctionnent pas en superposition sur petit écran (Section 1.1) */}
-          <div className="mt-2 grid grid-cols-2 gap-3 md:hidden">
+          <div className="mt-2 flex gap-3 md:hidden">
             <CarteProduitVitrine produit={panneauVitrine} />
             <CarteProduitVitrine produit={batterieVitrine} />
           </div>

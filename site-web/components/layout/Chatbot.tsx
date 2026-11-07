@@ -100,6 +100,10 @@ export function Chatbot() {
 
   if (pathname.startsWith("/admin")) return null;
 
+  // Sous 1024 px, le panier a une barre de paiement fixe en bas d'écran (PanierContenu.tsx) : le chatbot passe
+  // au-dessus pour ne pas masquer le montant (audit A-31).
+  const surPanier = pathname === "/panier";
+
   function ouvrirFermer() {
     setOuvert((v) => !v);
     setADejaOuvert(true);
@@ -155,7 +159,9 @@ export function Chatbot() {
         }
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primaire to-primaire-clair text-white shadow-lg print:hidden"
+        className={`fixed right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primaire to-primaire-clair text-white shadow-lg print:hidden ${
+          surPanier ? "bottom-24 lg:bottom-5" : "bottom-5"
+        }`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
@@ -178,7 +184,9 @@ export function Chatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed bottom-[92px] right-5 z-30 flex h-[min(70vh,24rem)] w-[min(18rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-bordure bg-background shadow-2xl print:hidden sm:h-[min(65vh,25rem)] sm:w-80"
+            className={`fixed right-5 z-30 flex h-[min(70vh,24rem)] w-[min(18rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-bordure bg-background shadow-2xl print:hidden sm:h-[min(65vh,25rem)] sm:w-80 ${
+              surPanier ? "bottom-[168px] lg:bottom-[92px]" : "bottom-[92px]"
+            }`}
           >
             <div className="flex items-center gap-2.5 bg-gradient-to-r from-primaire to-primaire-clair px-4 py-3">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">

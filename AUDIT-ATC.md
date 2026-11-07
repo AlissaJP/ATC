@@ -100,11 +100,11 @@ Le site est **complet, soigné et fidèle au catalogue du client** :
 | A-22 ✅ **Corrigé** | 4 | Retirer le dernier article du panier ne permet pas d'annuler | `PanierContenu.tsx:96-106` contre `:219` | Afficher le message aussi panier vide | S |
 | A-23 | 4 | Le chatbot répond hors sujet (« pompes à eau solaires ») | Constaté dans le navigateur | Seuil de correspondance plus strict | S |
 | A-24 | 4 | Marques fictives dans le formulaire produit de l'admin | `lib/mock-data/marques.ts` | Marques réelles | S |
-| A-25 | 4 | Tableau de bord de l'admin à 388 px sur un écran de 375 px | Mesure dans le navigateur | Corriger la mise en page | S |
+| A-25 ✅ **Corrigé** | 4 | Tableau de bord de l'admin à 388 px sur un écran de 375 px | Mesure dans le navigateur | Corriger la mise en page | S |
 | A-28 | 5 | Curseur de prix sans libellé, étoiles sans rôle, erreurs non annoncées, niveau de titre sauté | `CatalogueBrowser.tsx:224`, `Etoiles.tsx:6` ; axe-core | `aria-label`, `role="img"`, `role="alert"` | S |
 | A-29 | 5 | Pas de lien d'évitement ; Échap sans effet sur le menu mobile et le chatbot | `Header.tsx`, `Chatbot.tsx` | Lien d'évitement, gestion d'Échap et du focus | S |
 | A-30 ✅ **Corrigé en partie** | 5 | 404 par défaut de Next.js en anglais ; « soft 404 » ; pas de page d'erreur propre au site | `app/not-found.tsx`, `error.tsx`, `loading.tsx` absents | Pages traduites, appel à `notFound()` | S |
-| A-31 | 5 | Tablette : le bouton du chatbot masque un nom de produit ; vide dans la bannière d'accueil. *Constaté aussi après la correction d'A-20 : sur téléphone, le bouton du chatbot recouvre la fin de la barre « Procéder au paiement — $… » (la barre reste utilisable)* | `BanniereSolaire.tsx:52`, `:70` | Point de rupture `lg`, marge en bas | S |
+| A-31 ✅ **Corrigé** | 5 | Tablette : le bouton du chatbot masque un nom de produit ; vide dans la bannière d'accueil. *Constaté aussi après la correction d'A-20 : sur téléphone, le bouton du chatbot recouvre la fin de la barre « Procéder au paiement — $… » (la barre reste utilisable)* | `BanniereSolaire.tsx:52`, `:70` | Point de rupture `lg`, marge en bas | S |
 | A-34 | 6 | Ni `sitemap.xml` ni `robots.txt` ; pages privées indexables | Réponses 404, pas de balise `robots` | `app/sitemap.ts`, `app/robots.ts`, `noindex` | S |
 | A-35 | 6 | Trop de JavaScript : catalogue et 3 dictionnaires envoyés à chaque visiteur (mesure à refaire) | Lighthouse ; chunks `2ly6r07ub`, `2l6jp6tfod6zh` | Charger le seul dictionnaire utile, données côté serveur | M |
 | A-44 | 7 | Aucun en-tête HTTP de sécurité, `X-Powered-By` exposé | `curl -I` ; `next.config.ts` vide | `headers()` et `poweredByHeader: false` | S |
@@ -204,6 +204,13 @@ Le site est **complet, soigné et fidèle au catalogue du client** :
 | A-22 | Le bouton « Annuler » s'affiche aussi après le retrait du dernier article |
 | A-30 | Pages 404 et d'erreur traduites (`app/not-found.tsx`, `app/error.tsx`). **Reste à faire avec le backend :** les commandes et paiements inexistants répondent encore HTTP 200 avec « introuvable », car ces données vivent dans le navigateur et le serveur ne peut pas savoir qu'elles n'existent pas |
 | A-46 | Une seule fonction `nomClient` (`lib/services/utilisateurs.ts`) ; un client inscrit sur le site apparaît sous son nom dans Commandes et Devis |
+
+**Lot 2 : en cours.**
+
+| N° | Ce qui a été fait |
+|---|---|
+| A-25 | Grilles du tableau de bord bornées (`minmax(0,1fr)`) : `/admin` fait 375 px sur téléphone, sans débordement à 768 et 1440 px |
+| A-31 | Sur `/panier`, sous 1024 px, le chatbot et sa fenêtre passent au-dessus de la barre de paiement : plus de chevauchement à 375 et 768 px, et position inchangée sur les autres pages. Cartes de la bannière d'accueil côte à côte. **Non modifié :** ailleurs, le bouton flottant peut passer devant du contenu pendant le défilement, ce qui est normal pour un bouton de ce type (le contenu reste accessible en faisant défiler) |
 
 ---
 
@@ -881,8 +888,8 @@ Les parcours de la phase 4 se font en français. Une vérification ponctuelle en
 - **Constat.**
   - Le bouton flottant du chatbot recouvre le nom d'une carte produit (« Onduleur photovoltaïq… ») sur la page catégorie.
   - Sur l'accueil, à 768 px, les deux cartes produit qui « flottent » sous la bannière sont espacées d'un grand vide, car elles sont positionnées pour un grand écran.
-- **Preuve.** Captures à 768 × 1024 de `/` et `/categorie/energie-solaire`. `components/home/BanniereSolaire.tsx:52` (`md:hidden`) et `:70` (`hidden md:block`) : la disposition pour grand écran s'applique dès 768 px.
-- **Correction proposée.** Faire basculer la disposition de la bannière au point de rupture `lg` ; réserver une marge en bas des listes, ou réduire le bouton du chatbot sur tablette.
+- **Preuve.** Captures à 768 × 1024 de `/` et `/categorie/energie-solaire`. `components/home/BanniereSolaire.tsx:52`. *Correction de l'audit : le point de rupture `md` du projet est à 1024 px (`app/globals.css:43`), pas à 768. À 768 px, c'est la disposition téléphone qui s'applique ; le vide venait de cartes à largeur fixe placées dans une grille à 2 colonnes.*
+- **Correction proposée.** Aligner les cartes de la bannière côte à côte ; remonter le chatbot au-dessus de la barre de paiement du panier.
 - **Effort.** S
 
 #### A-32 ⚪ Suggestion — Agrandir certaines zones tactiles

@@ -163,7 +163,7 @@ export function TableauDeBord() {
       </div>
 
       {role === "general" && (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
           <div className="lg:col-span-2 print:col-span-3">
             <GraphiqueVentes commandes={commandes} />
           </div>
@@ -173,7 +173,7 @@ export function TableauDeBord() {
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2 print:hidden">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 print:hidden">
         <div className="rounded-xl border border-bordure bg-background p-5">
           <div className="mb-3 flex items-center justify-between">
             <p className="font-titres text-base font-semibold text-texte-principal">Devis en attente</p>
