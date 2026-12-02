@@ -203,7 +203,7 @@ export function FormulaireAgentSav({
         </label>
       </div>
 
-      {erreur && <p className="mt-4 text-sm font-medium text-danger">{erreur}</p>}
+      {erreur && <p role="alert" className="mt-4 text-sm font-medium text-danger">{erreur}</p>}
       {confirmation && <p className="mt-4 text-sm font-medium text-succes">{confirmation}</p>}
 
       <button

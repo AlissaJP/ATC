@@ -6,6 +6,14 @@ import { categories } from "@/lib/mock-data/categories";
 import { AccordeonFAQ } from "@/components/faq/AccordeonFAQ";
 import { obtenirTraduction } from "@/lib/i18n/serveur";
 import { nomCategorie } from "@/lib/i18n/catalogue";
+import type { Metadata } from "next";
+import { metadonneesPage } from "@/lib/seo/metadonnees";
+
+// Audit A-33
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, langue } = await obtenirTraduction();
+  return metadonneesPage({ titre: t("faqPage.titre"), description: t("meta.description"), chemin: "/faq", langue });
+}
 
 export default async function FAQPage() {
   const { t, langue } = await obtenirTraduction();

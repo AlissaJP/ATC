@@ -12,6 +12,32 @@ import { listerCategories, listerProduitsParCategorieSlug } from "@/lib/services
 import { listerProduitsEnrichis } from "@/lib/services/catalogue";
 import { obtenirTraduction } from "@/lib/i18n/serveur";
 import { nomCategorie } from "@/lib/i18n/catalogue";
+import type { Metadata } from "next";
+import { metadonneesPage } from "@/lib/seo/metadonnees";
+
+// Audit A-33 — une sous-catégorie reprend la présentation et la bannière de sa famille.
+const INTRO_FAMILLE: Record<string, string> = {
+  "cat-energie-solaire": "accueil.introEnergieSolaire",
+  "cat-securite": "accueil.introSecurite",
+  "cat-climatisation": "accueil.introClimatisation",
+};
+
+export async function generateMetadata(props: PageProps<"/categorie/[slug]">): Promise<Metadata> {
+  const { slug } = await props.params;
+  const categories = await listerCategories();
+  const categorie = categories.find((c) => c.slug === slug);
+  if (!categorie) return {};
+  const racine = categories.find((c) => c.id === categorie.parent_id) ?? categorie;
+  const { t, langue } = await obtenirTraduction();
+  const cleIntro = INTRO_FAMILLE[racine.id];
+  return metadonneesPage({
+    titre: nomCategorie(categorie, langue),
+    description: cleIntro ? t(cleIntro) : t("meta.description"),
+    chemin: `/categorie/${categorie.slug}`,
+    langue,
+    image: racine.image_banniere,
+  });
+}
 
 export default async function CategoriePage(props: PageProps<"/categorie/[slug]">) {
   const { slug } = await props.params;

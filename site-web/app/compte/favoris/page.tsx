@@ -49,7 +49,7 @@ export default function FavorisPage() {
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
                 {produitsFavoris.map(({ produit, niveauStock, paliers }) => (
-                  <ProductCard key={produit.id} produit={produit} niveauStock={niveauStock} paliers={paliers} />
+                  <ProductCard niveauTitre="h2" key={produit.id} produit={produit} niveauStock={niveauStock} paliers={paliers} />
                 ))}
               </div>
             )}

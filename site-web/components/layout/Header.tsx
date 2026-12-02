@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, Suspense, useState } from "react";
+import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Menu, Search, ShoppingCart, X } from "lucide-react";
 import { LogoMark } from "@/components/ui/LogoMark";
@@ -45,12 +45,26 @@ export function Header() {
 
   const surPageCatalogue = pathname === "/recherche" || pathname.startsWith("/categorie/");
 
+  // Audit A-29 — Échap ferme le menu mobile et rend le focus à son bouton.
+  const boutonMenuRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menuOuvert) return;
+    function surTouche(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setMenuOuvert(false);
+      boutonMenuRef.current?.focus();
+    }
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, [menuOuvert]);
+
   return (
     <Fragment>
       {/* Niveau 1 — barre utilitaire, seule partie fixée au défilement */}
       <header className="sticky top-0 z-40 bg-background print:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 md:px-6">
           <button
+            ref={boutonMenuRef}
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-texte-principal md:hidden"
             aria-label={menuOuvert ? t("nav.fermerMenu") : t("nav.ouvrirMenu")}

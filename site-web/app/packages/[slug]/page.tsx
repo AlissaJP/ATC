@@ -13,6 +13,24 @@ import { listerCaracteristiques } from "@/lib/services/caracteristiques";
 import { formaterPrix } from "@/lib/services/prix";
 import { obtenirTraduction } from "@/lib/i18n/serveur";
 import { localiserPackage, localiserProduit } from "@/lib/i18n/catalogue";
+import type { Metadata } from "next";
+import { metadonneesPage } from "@/lib/seo/metadonnees";
+
+// Audit A-33 — nom, prix et photo du package dans l'aperçu partagé.
+export async function generateMetadata(props: PageProps<"/packages/[slug]">): Promise<Metadata> {
+  const { slug } = await props.params;
+  const source = await obtenirPackageParSlug(slug);
+  if (!source) return {};
+  const { langue } = await obtenirTraduction();
+  const pkg = localiserPackage(source, langue);
+  return metadonneesPage({
+    titre: pkg.nom,
+    description: `${formaterPrix(pkg.prix_total, langue)} · ${pkg.description}`,
+    chemin: `/packages/${pkg.slug}`,
+    langue,
+    image: pkg.image,
+  });
+}
 
 export default async function PackageDetailPage(props: PageProps<"/packages/[slug]">) {
   const { slug } = await props.params;

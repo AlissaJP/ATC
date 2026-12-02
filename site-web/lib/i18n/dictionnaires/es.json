@@ -154,6 +154,7 @@
   },
   "commun": {
     "fermer": "Cerrar",
+    "allerAuContenu": "Ir al contenido",
     "accueil": "Inicio",
     "filAriane": "Ruta de navegación",
     "seConnecter": "Iniciar sesión",
@@ -214,6 +215,7 @@
     "achatVerifie": "Compra verificada",
     "laisser": "Dejar una opinión",
     "noteSurCinq": "Puntuación sobre 5 estrellas",
+    "noteEtoiles": "{note} de 5 estrellas",
     "placeholderTitre": "Título de su opinión",
     "placeholderCommentaire": "Su comentario (opcional)",
     "envoyer": "Enviar mi opinión",

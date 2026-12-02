@@ -12,6 +12,27 @@ import { trouverGarantieParCategorie } from "@/lib/mock-data/garanties";
 import { listerCaracteristiques } from "@/lib/services/caracteristiques";
 import { obtenirTraduction } from "@/lib/i18n/serveur";
 import { localiserProduit, nomCategorie } from "@/lib/i18n/catalogue";
+import type { Metadata } from "next";
+import { formaterPrix } from "@/lib/services/prix";
+import { prixDepart } from "@/lib/services/variantes";
+import { metadonneesPage } from "@/lib/seo/metadonnees";
+
+// Audit A-33 — nom, prix et photo du produit dans l'aperçu partagé sur WhatsApp ou Facebook.
+export async function generateMetadata(props: PageProps<"/produit/[slug]">): Promise<Metadata> {
+  const { slug } = await props.params;
+  const resultat = await obtenirProduitEnrichiParSlug(slug);
+  if (!resultat) return {};
+  const { t, langue } = await obtenirTraduction();
+  const produit = localiserProduit(resultat.produit, langue);
+  const prix = formaterPrix(prixDepart(produit), langue);
+  return metadonneesPage({
+    titre: produit.nom,
+    description: `${produit.variantes?.length ? t("prix.aPartirDe", { prix }) : prix} · ${produit.description}`,
+    chemin: `/produit/${produit.slug}`,
+    langue,
+    image: produit.images[0] ?? produit.image_banniere,
+  });
+}
 
 export default async function ProduitPage(props: PageProps<"/produit/[slug]">) {
   const { slug } = await props.params;

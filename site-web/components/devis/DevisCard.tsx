@@ -79,7 +79,7 @@ export function DevisCard({ devis }: { devis: Devis }) {
         </p>
       )}
 
-      {messageErreur && <p className="mt-2 text-xs font-medium text-danger">{messageErreur}</p>}
+      {messageErreur && <p role="alert" className="mt-2 text-xs font-medium text-danger">{messageErreur}</p>}
 
       {devis.statut === "repondu" && encoreValide && (
         <div className="mt-4 flex gap-3">

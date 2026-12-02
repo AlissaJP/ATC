@@ -347,7 +347,7 @@ export function FormulaireProduit({
           </button>
         </div>
         <input ref={inputImageRef} type="file" accept="image/*" multiple className="hidden" onChange={gererImages} />
-        {erreurImage && <p className="mt-2 text-xs font-medium text-danger">{erreurImage}</p>}
+        {erreurImage && <p role="alert" className="mt-2 text-xs font-medium text-danger">{erreurImage}</p>}
         <p className="mt-2 text-xs text-texte-secondaire">JPG ou PNG, 5 Mo max par photo.</p>
       </div>
 
@@ -422,7 +422,7 @@ export function FormulaireProduit({
             </label>
           </div>
 
-          {erreurPalierBrouillon && <p className="mt-2 text-xs font-medium text-danger">{erreurPalierBrouillon}</p>}
+          {erreurPalierBrouillon && <p role="alert" className="mt-2 text-xs font-medium text-danger">{erreurPalierBrouillon}</p>}
 
           <button
             type="button"
@@ -534,7 +534,7 @@ export function FormulaireProduit({
         )}
       </div>
 
-      {erreur && <p className="mt-4 text-sm font-medium text-danger">{erreur}</p>}
+      {erreur && <p role="alert" className="mt-4 text-sm font-medium text-danger">{erreur}</p>}
       {confirmation && (
         <p className="mt-4 flex items-center gap-1.5 text-sm font-medium text-succes">
           <Check size={14} /> {confirmation}
@@ -683,7 +683,7 @@ export function EditeurPaliers({
         </label>
       </div>
 
-      {erreur && <p className="mt-3 text-sm font-medium text-danger">{erreur}</p>}
+      {erreur && <p role="alert" className="mt-3 text-sm font-medium text-danger">{erreur}</p>}
 
       <button
         type="button"

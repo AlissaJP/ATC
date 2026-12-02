@@ -13,6 +13,7 @@ import { BadgeCheck, Star } from "lucide-react";
 import { useAvisStore } from "@/lib/store/avis-store";
 import { useSessionStore } from "@/lib/store/session-store";
 import { useCommandeStore } from "@/lib/store/commande-store";
+import { aAcheteProduit } from "@/lib/services/avis";
 import { utilisateurs as utilisateursSeed } from "@/lib/mock-data/utilisateurs";
 import { useComptesStore } from "@/lib/store/comptes-store";
 import { Etoiles } from "./Etoiles";
@@ -60,13 +61,12 @@ export function AvisProduit({ produitId }: { produitId: string }) {
   // BF-10-006 — dépôt réservé aux clients ayant acheté ce produit (vérifié via leur historique de
   // commandes, pas uniquement leur session). Comme seuls des acheteurs peuvent déposer un avis, tous
   // les avis affichés ici sont par nature vérifiés — le badge reste un signal de confiance visuel.
-  const aAchete = useMemo(() => {
-    if (session?.type !== "client") return false;
-    const idsCommandes = new Set(
-      toutesLesCommandes.filter((c) => c.utilisateur_id === session.utilisateur_id).map((c) => c.id)
-    );
-    return toutesLesLignesCommande.some((l) => idsCommandes.has(l.commande_id) && l.produit_id === produitId);
-  }, [session, toutesLesCommandes, toutesLesLignesCommande, produitId]);
+  const aAchete = useMemo(
+    () =>
+      session?.type === "client" &&
+      aAcheteProduit(toutesLesCommandes, toutesLesLignesCommande, session.utilisateur_id, produitId),
+    [session, toutesLesCommandes, toutesLesLignesCommande, produitId]
+  );
 
   const avisExistant =
     session?.type === "client"

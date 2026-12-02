@@ -154,6 +154,7 @@
   },
   "commun": {
     "fermer": "Fermer",
+    "allerAuContenu": "Aller au contenu",
     "accueil": "Accueil",
     "filAriane": "Fil d'Ariane",
     "seConnecter": "Se connecter",
@@ -214,6 +215,7 @@
     "achatVerifie": "Achat vérifié",
     "laisser": "Laisser un avis",
     "noteSurCinq": "Note sur 5 étoiles",
+    "noteEtoiles": "{note} sur 5 étoiles",
     "placeholderTitre": "Titre de votre avis",
     "placeholderCommentaire": "Votre commentaire (facultatif)",
     "envoyer": "Envoyer mon avis",

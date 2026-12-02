@@ -223,7 +223,7 @@ export function FormulaireVirement({
             />
           </label>
         )}
-        {erreur && <p className="mt-1.5 text-xs font-medium text-danger">{erreur}</p>}
+        {erreur && <p role="alert" className="mt-1.5 text-xs font-medium text-danger">{erreur}</p>}
       </div>
     </div>
   );

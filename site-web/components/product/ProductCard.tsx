@@ -26,9 +26,11 @@ interface ProductCardProps {
   produit: Produit;
   niveauStock: NiveauAlerteStock;
   paliers: PalierPrixB2B[];
+  // Audit A-28 — niveau de titre adapté à la page : h2 sous le h1 d'une liste, h4 sous le h3 d'une catégorie.
+  niveauTitre?: "h2" | "h3" | "h4";
 }
 
-export function ProductCard({ produit: produitSource, niveauStock, paliers }: ProductCardProps) {
+export function ProductCard({ produit: produitSource, niveauStock, paliers, niveauTitre: Titre = "h3" }: ProductCardProps) {
   const { t, langue } = useTranslation();
   // Traduction à l'affichage (nom, variantes) ; les identifiants restent ceux du produit source.
   const produit = localiserProduit(produitSource, langue);
@@ -67,9 +69,9 @@ export function ProductCard({ produit: produitSource, niveauStock, paliers }: Pr
         <BoutonFavori produitId={produit.id} className="absolute right-2 top-2 h-8 w-8" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="font-titres text-sm font-semibold leading-snug text-texte-principal">
+        <Titre className="font-titres text-sm font-semibold leading-snug text-texte-principal">
           {produit.nom}
-        </h3>
+        </Titre>
         {nombre > 0 && moyenne !== undefined && (
           <div className="flex items-center gap-1.5">
             <Etoiles note={Math.round(moyenne)} taille={12} />

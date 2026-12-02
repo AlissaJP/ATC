@@ -5,6 +5,12 @@ import { cookies } from "next/headers";
 import type { Langue } from "@/lib/types/entities";
 import { COOKIE_LANGUE, LANGUE_PAR_DEFAUT, estLangue } from "./langues";
 import { creerTraducteur, type Traducteur } from "./traduire";
+import { dictionnaires } from "./dictionnaires";
+
+// Dictionnaire transmis au navigateur par le layout (audit A-35) : rien pour le français, déjà intégré.
+export function dictionnaireDuVisiteur(langue: Langue): unknown {
+  return langue === "fr" ? undefined : dictionnaires[langue];
+}
 
 export async function obtenirLangue(): Promise<Langue> {
   const valeur = (await cookies()).get(COOKIE_LANGUE)?.value;

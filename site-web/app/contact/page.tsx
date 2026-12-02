@@ -3,6 +3,14 @@ import { MessageCircle, Store } from "lucide-react";
 import { FormulaireContact } from "@/components/contact/FormulaireContact";
 import { WHATSAPP_LIEN, WHATSAPP_NUMERO_AFFICHE } from "@/lib/constants/contact";
 import { obtenirTraduction } from "@/lib/i18n/serveur";
+import type { Metadata } from "next";
+import { metadonneesPage } from "@/lib/seo/metadonnees";
+
+// Audit A-33
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, langue } = await obtenirTraduction();
+  return metadonneesPage({ titre: t("contact.titre"), description: t("contact.intro"), chemin: "/contact", langue });
+}
 
 export default async function ContactPage() {
   const { t } = await obtenirTraduction();

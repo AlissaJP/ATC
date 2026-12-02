@@ -142,6 +142,7 @@ export function InscriptionEntreprise() {
                     value={donnees[champ.cle]}
                     onChange={(e) => setDonnees((prev) => ({ ...prev, [champ.cle]: e.target.value }))}
                     onBlur={() => setChampsTouches((prev) => new Set(prev).add(champ.cle))}
+                    aria-invalid={invalide}
                     type={champ.cle === "email_professionnel" ? "email" : "text"}
                     className={`mt-1 w-full rounded-lg border px-3 py-2.5 text-texte-principal focus:outline-none focus:ring-2 focus:ring-primaire-clair ${
                       invalide ? "border-danger" : "border-bordure"
@@ -198,7 +199,7 @@ export function InscriptionEntreprise() {
                 </div>
               );
             })}
-            {erreurFichier && <p className="text-sm font-medium text-danger">{erreurFichier}</p>}
+            {erreurFichier && <p role="alert" className="text-sm font-medium text-danger">{erreurFichier}</p>}
 
             <div className="mt-2 flex justify-between">
               <button

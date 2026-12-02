@@ -65,7 +65,7 @@ export function CompleterDossier({ profilId, motif }: { profilId: string; motif?
       >
         <FileUp size={16} /> {t("dossier.ajouter")}
       </button>
-      {erreur && <p className="mt-2 text-xs font-medium text-danger">{erreur}</p>}
+      {erreur && <p role="alert" className="mt-2 text-xs font-medium text-danger">{erreur}</p>}
 
       {fichiers.length > 0 && (
         <ul className="mt-3 flex flex-col gap-1.5">

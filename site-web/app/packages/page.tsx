@@ -8,6 +8,14 @@ import { listerPackages, packageEstDisponible } from "@/lib/services/packages";
 import { formaterPrix } from "@/lib/services/prix";
 import { obtenirTraduction } from "@/lib/i18n/serveur";
 import { localiserPackage } from "@/lib/i18n/catalogue";
+import type { Metadata } from "next";
+import { metadonneesPage } from "@/lib/seo/metadonnees";
+
+// Audit A-33
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, langue } = await obtenirTraduction();
+  return metadonneesPage({ titre: t("packages.titre"), description: t("packages.sousTitre"), chemin: "/packages", langue, image: "/images/bannieres/PK-04.webp" });
+}
 
 export default async function PackagesPage() {
   const { t, langue } = await obtenirTraduction();

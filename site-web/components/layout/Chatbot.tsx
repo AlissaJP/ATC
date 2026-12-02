@@ -18,48 +18,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Send, X } from "lucide-react";
-import { questionsFAQ, type QuestionFAQ } from "@/lib/mock-data/faq";
+import { questionsFAQ } from "@/lib/mock-data/faq";
 import { lienWhatsApp } from "@/lib/constants/contact";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { localiserFAQ } from "@/lib/i18n/contenu";
-import type { Langue } from "@/lib/types/entities";
-
-const MOTS_VIDES = new Set([
-  "le", "la", "les", "de", "des", "du", "un", "une", "et", "est", "que", "qui", "pour", "avec", "dans", "sur",
-  "vous", "je", "ai", "mon", "ma", "mes", "au", "aux", "ou", "en", "ce", "cette", "comment", "quel", "quelle",
-  "quels", "quelles", "proposez", "vos", "votre", "nos", "notre", "combien", "temps", "faire", "puis",
-  // EN / ES (RG-14-001 : la question est comparée à la FAQ dans la langue du visiteur)
-  "the", "and", "for", "you", "your", "what", "how", "can", "are", "does", "with", "long", "los", "las",
-  "del", "por", "para", "una", "como", "cual", "sus", "este", "esta", "puedo", "cuanto",
-]);
-
-// Déstemming naïf (retire un -s final sur les mots de plus de 4 lettres) — les pluriels français
-// s'écrivent presque toujours par simple ajout d'un -s, donc "professionnels"/"professionnel" et
-// "solaires"/"solaire" se retrouvent comparables sans dictionnaire de synonymes.
-function normaliser(texte: string): string[] {
-  return texte
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter((mot) => mot.length > 2 && !MOTS_VIDES.has(mot))
-    .map((mot) => (mot.length > 4 && mot.endsWith("s") ? mot.slice(0, -1) : mot));
-}
-
-function trouverMeilleureReponse(saisie: string, langue: Langue): QuestionFAQ | undefined {
-  const motsSaisie = new Set(normaliser(saisie));
-  if (motsSaisie.size === 0) return undefined;
-
-  let meilleur: { faq: QuestionFAQ; score: number } | undefined;
-  for (const faq of questionsFAQ) {
-    const local = localiserFAQ(faq, langue);
-    const motsFaq = normaliser(`${local.question} ${local.reponse}`);
-    const score = motsFaq.filter((mot) => motsSaisie.has(mot)).length;
-    if (score > 0 && (!meilleur || score > meilleur.score)) meilleur = { faq, score };
-  }
-  return meilleur?.faq;
-}
+import { trouverMeilleureReponse } from "@/lib/services/chatbot";
 
 const DELAI_REPONSE_MS = 700;
 
@@ -93,10 +56,26 @@ export function Chatbot() {
   const [enTrainDecrire, setEnTrainDecrire] = useState(false);
   const idChamp = useId();
   const finDesMessagesRef = useRef<HTMLDivElement>(null);
+  const boutonRef = useRef<HTMLButtonElement>(null);
+  const champRef = useRef<HTMLInputElement>(null);
+  const ouvertAuClavier = useRef(false);
 
   useEffect(() => {
     finDesMessagesRef.current?.scrollIntoView({ block: "end" });
   }, [messages, enTrainDecrire]);
+
+  // Audit A-29 — au clavier, le focus passe dans le champ à l'ouverture ; Échap ferme et le rend au bouton.
+  useEffect(() => {
+    if (!ouvert) return;
+    if (ouvertAuClavier.current) champRef.current?.focus();
+    function surTouche(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setOuvert(false);
+      boutonRef.current?.focus();
+    }
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, [ouvert]);
 
   if (pathname.startsWith("/admin")) return null;
 
@@ -104,7 +83,10 @@ export function Chatbot() {
   // au-dessus pour ne pas masquer le montant (audit A-31).
   const surPanier = pathname === "/panier";
 
-  function ouvrirFermer() {
+  // event.detail vaut 0 pour une activation au clavier (Entrée, Espace) : sur téléphone, un toucher n'ouvre
+  // donc pas le clavier virtuel.
+  function ouvrirFermer(e: React.MouseEvent) {
+    ouvertAuClavier.current = e.detail === 0;
     setOuvert((v) => !v);
     setADejaOuvert(true);
   }
@@ -113,7 +95,7 @@ export function Chatbot() {
     const texteQuestion = question.trim();
     if (!texteQuestion || enTrainDecrire) return;
 
-    const correspondance = trouverMeilleureReponse(texteQuestion, langue);
+    const correspondance = trouverMeilleureReponse(texteQuestion, langue, questionsFAQ);
     setMessages((etat) => [...etat, { id: idMessage(), role: "utilisateur", texte: texteQuestion }]);
     setSaisie("");
     setEnTrainDecrire(true);
@@ -142,6 +124,7 @@ export function Chatbot() {
   return (
     <>
       <motion.button
+        ref={boutonRef}
         type="button"
         onClick={ouvrirFermer}
         aria-label={ouvert ? t("chatbot.fermer") : t("chatbot.ouvrir")}
@@ -255,6 +238,7 @@ export function Chatbot() {
                 {t("chatbot.votreQuestion")}
               </label>
               <input
+                ref={champRef}
                 id={idChamp}
                 type="text"
                 value={saisie}

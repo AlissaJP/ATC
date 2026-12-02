@@ -226,6 +226,7 @@ export function CatalogueBrowser({ produits }: { produits: ProduitEnrichi[] }) {
             max={prixPlafondCatalogue}
             value={prixMax ?? prixPlafondCatalogue}
             onChange={(e) => setPrixMax(Number(e.target.value))}
+            aria-label={t("catalogue.prixMax")}
             className="w-full accent-primaire"
           />
           <p className="text-sm text-texte-secondaire">
@@ -353,13 +354,13 @@ export function CatalogueBrowser({ produits }: { produits: ProduitEnrichi[] }) {
               {vue === "grille" ? (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
                   {resultatsPage.map(({ produit, niveauStock, paliers }) => (
-                    <ProductCard key={produit.id} produit={produit} niveauStock={niveauStock} paliers={paliers} />
+                    <ProductCard niveauTitre="h2" key={produit.id} produit={produit} niveauStock={niveauStock} paliers={paliers} />
                   ))}
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
                   {resultatsPage.map(({ produit, niveauStock, paliers }) => (
-                    <ProductListItem key={produit.id} produit={produit} niveauStock={niveauStock} paliers={paliers} />
+                    <ProductListItem niveauTitre="h2" key={produit.id} produit={produit} niveauStock={niveauStock} paliers={paliers} />
                   ))}
                 </div>
               )}

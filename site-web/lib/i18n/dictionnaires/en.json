@@ -154,6 +154,7 @@
   },
   "commun": {
     "fermer": "Close",
+    "allerAuContenu": "Skip to content",
     "accueil": "Home",
     "filAriane": "Breadcrumb",
     "seConnecter": "Log in",
@@ -214,6 +215,7 @@
     "achatVerifie": "Verified purchase",
     "laisser": "Leave a review",
     "noteSurCinq": "Rating out of 5 stars",
+    "noteEtoiles": "{note} out of 5 stars",
     "placeholderTitre": "Title of your review",
     "placeholderCommentaire": "Your comment (optional)",
     "envoyer": "Submit my review",

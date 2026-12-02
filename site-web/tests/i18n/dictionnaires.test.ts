@@ -1,7 +1,8 @@
 // RG-14-001 — les trois dictionnaires (FR, EN, ES) doivent couvrir exactement les mêmes clés, avec les
 // mêmes variables {nom} : une clé oubliée dans une langue afficherait la clé brute (ou le français).
 import { describe, it, expect } from "vitest";
-import { dictionnaires, traduire } from "@/lib/i18n/traduire";
+import { traduire } from "@/lib/i18n/traduire";
+import { dictionnaires } from "@/lib/i18n/dictionnaires";
 
 function aplatir(objet: unknown, prefixe = ""): Record<string, string> {
   const resultat: Record<string, string> = {};

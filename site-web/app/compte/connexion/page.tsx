@@ -177,7 +177,7 @@ function ConnexionContenu() {
                 className="mt-1 w-full rounded-lg border border-bordure px-3 py-2.5 text-texte-principal focus:outline-none focus:ring-2 focus:ring-primaire-clair"
               />
             </label>
-            {erreur && <p className="text-sm font-medium text-danger">{erreur}</p>}
+            {erreur && <p role="alert" className="text-sm font-medium text-danger">{erreur}</p>}
             <button
               type="submit"
               className="mt-1 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
@@ -239,7 +239,7 @@ function ConnexionContenu() {
                 className="mt-1 w-full rounded-lg border border-bordure px-3 py-2.5 text-texte-principal focus:outline-none focus:ring-2 focus:ring-primaire-clair"
               />
             </label>
-            {erreur && <p className="text-sm font-medium text-danger">{erreur}</p>}
+            {erreur && <p role="alert" className="text-sm font-medium text-danger">{erreur}</p>}
             <button
               type="submit"
               className="mt-1 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"

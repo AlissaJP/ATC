@@ -75,7 +75,7 @@ export function CategoriesPhares({
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7">
               {produits.map(({ produit, niveauStock, paliers }) => (
-                <ProductCard key={produit.id} produit={produit} niveauStock={niveauStock} paliers={paliers} />
+                <ProductCard niveauTitre="h4" key={produit.id} produit={produit} niveauStock={niveauStock} paliers={paliers} />
               ))}
             </div>
           </div>

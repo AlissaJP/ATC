@@ -187,7 +187,7 @@ export function FormulairePackage({
         <span className="font-semibold text-texte-principal">${prixEstime.toFixed(2)}</span>
       </p>
 
-      {erreur && <p className="mt-3 text-sm font-medium text-danger">{erreur}</p>}
+      {erreur && <p role="alert" className="mt-3 text-sm font-medium text-danger">{erreur}</p>}
 
       <div className="mt-5 flex flex-wrap gap-3">
         <button

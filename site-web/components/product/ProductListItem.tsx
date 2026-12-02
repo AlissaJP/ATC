@@ -26,9 +26,11 @@ interface ProductListItemProps {
   produit: Produit;
   niveauStock: NiveauAlerteStock;
   paliers: PalierPrixB2B[];
+  // Audit A-28 — niveau de titre adapté à la page (voir ProductCard.tsx).
+  niveauTitre?: "h2" | "h3" | "h4";
 }
 
-export function ProductListItem({ produit: produitSource, niveauStock, paliers }: ProductListItemProps) {
+export function ProductListItem({ produit: produitSource, niveauStock, paliers, niveauTitre: Titre = "h3" }: ProductListItemProps) {
   const { t, langue } = useTranslation();
   // Traduction à l'affichage (nom, variantes) ; les identifiants restent ceux du produit source.
   const produit = localiserProduit(produitSource, langue);
@@ -55,7 +57,7 @@ export function ProductListItem({ produit: produitSource, niveauStock, paliers }
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="truncate font-titres text-sm font-semibold text-texte-principal">{produit.nom}</h3>
+        <Titre className="truncate font-titres text-sm font-semibold text-texte-principal">{produit.nom}</Titre>
         {nombre > 0 && moyenne !== undefined && (
           <div className="mt-1 flex items-center gap-1.5">
             <Etoiles note={Math.round(moyenne)} taille={12} />

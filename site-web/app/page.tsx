@@ -10,11 +10,20 @@ import { AvisClientsAccueil } from "@/components/home/AvisClientsAccueil";
 import { BlocChiffresCles } from "@/components/home/BlocChiffresCles";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { listerProduitsEnrichis } from "@/lib/services/catalogue";
+import type { Metadata } from "next";
+import { obtenirTraduction } from "@/lib/i18n/serveur";
+import { metadonneesPage } from "@/lib/seo/metadonnees";
 
 // Nombre "en extérieur" par bloc catégorie sur l'accueil (Raffinement Design, prompt d'approfondissement
 // des catégories) : jusqu'à 7 — une catégorie qui en compte moins (Sécurité : 1 produit) est affichée en
 // totalité plutôt que complétée par des produits hors-sujet.
 const NOMBRE_PRODUITS_PAR_BLOC = 7;
+
+// Audit A-33
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, langue } = await obtenirTraduction();
+  return metadonneesPage({ description: t("meta.description"), chemin: "/", langue });
+}
 
 export default async function AccueilPage() {
   const slugs = ["energie-solaire", "securite", "climatisation"];

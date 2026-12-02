@@ -257,7 +257,7 @@ function FormulaireFAQ({
           ))}
         </select>
       </label>
-      {erreur && <p className="mt-2 text-sm font-medium text-danger">{erreur}</p>}
+      {erreur && <p role="alert" className="mt-2 text-sm font-medium text-danger">{erreur}</p>}
       <div className="mt-4 flex gap-3">
         <button
           type="button"
@@ -415,7 +415,7 @@ function FormulaireSection({
           className="mt-1 w-full rounded-lg border border-bordure px-3 py-2 text-texte-principal focus:outline-none focus:ring-2 focus:ring-primaire-clair"
         />
       </label>
-      {erreur && <p className="mt-2 text-sm font-medium text-danger">{erreur}</p>}
+      {erreur && <p role="alert" className="mt-2 text-sm font-medium text-danger">{erreur}</p>}
       {enregistre && (
         <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-succes">
           <Check size={14} /> Enregistré.

@@ -369,7 +369,7 @@ function FormulaireMouvement({
           />
         </label>
 
-        {erreur && <p className="text-sm font-medium text-danger">{erreur}</p>}
+        {erreur && <p role="alert" className="text-sm font-medium text-danger">{erreur}</p>}
 
         <button
           type="button"

@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import type { Langue } from "@/lib/types/entities";
 import { COOKIE_LANGUE, LANGUE_PAR_DEFAUT, estLangue } from "@/lib/i18n/langues";
 import { definirLangueAction } from "@/lib/actions/langue";
+import { chargerDictionnaire, enregistrerDictionnaire } from "@/lib/i18n/traduire";
 
 interface ContexteLangueValeur {
   langue: Langue;
@@ -24,7 +25,17 @@ const ContexteLangue = createContext<ContexteLangueValeur>({
 // leur choix aux visiteurs qui avaient déjà changé de langue.
 const ANCIENNE_CLE_LOCALSTORAGE = "atc-langue";
 
-export function FournisseurLangue({ langueInitiale, children }: { langueInitiale: Langue; children: React.ReactNode }) {
+export function FournisseurLangue({
+  langueInitiale,
+  dictionnaire,
+  children,
+}: {
+  langueInitiale: Langue;
+  dictionnaire?: unknown; // dictionnaire de la langue du visiteur, transmis par le serveur (audit A-35)
+  children: React.ReactNode;
+}) {
+  // Enregistré avant le rendu des enfants : le premier rendu client doit être traduit comme le HTML serveur.
+  if (dictionnaire) enregistrerDictionnaire(langueInitiale, dictionnaire);
   const router = useRouter();
   const [, demarrerTransition] = useTransition();
   const [langue, setLangue] = useState(langueInitiale);
@@ -36,7 +47,9 @@ export function FournisseurLangue({ langueInitiale, children }: { langueInitiale
     setLangue(langueInitiale);
   }
 
-  function definirLangue(nouvelle: Langue) {
+  // Le dictionnaire de la nouvelle langue est chargé avant la bascule, pour ne pas afficher de français entre-temps.
+  async function definirLangue(nouvelle: Langue) {
+    await chargerDictionnaire(nouvelle);
     setLangue(nouvelle);
     demarrerTransition(async () => {
       await definirLangueAction(nouvelle);

@@ -114,7 +114,7 @@ function LigneReponseDevis({ devis }: { devis: Devis }) {
           >
             <ArrowRightCircle size={16} /> Convertir en commande
           </button>
-          {messageConversion && <p className="mt-2 text-xs font-medium text-danger">{messageConversion}</p>}
+          {messageConversion && <p role="alert" className="mt-2 text-xs font-medium text-danger">{messageConversion}</p>}
         </div>
       )}
     </div>
